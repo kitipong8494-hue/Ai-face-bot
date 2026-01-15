@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI Face Bot</title>
+  <style>
+    :root { --bg:#0b0f14; --fg:#e7eef7; --muted:#93a4b7; --card:#121a24; --accent:#4da3ff; }
+    * { box-sizing:border-box; font-family: system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--fg); }
+    header { position:sticky; top:0; background:#0e141d; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; }
+    .brand { font-weight:800; }
+    .btn { border:1px solid #243245; background:#101826; color:var(--fg); padding:10px 12px; border-radius:12px; }
+    .btn.primary { background:var(--accent); color:#08111c; border-color:transparent; font-weight:800; }
+    main { padding:14px; }
+    .card { background:var(--card); border:1px solid #1f2b3c; border-radius:22px; padding:18px; }
+    .eyes { display:flex; justify-content:center; gap:24px; margin-top:8px; }
+    .eye { width:94px; height:94px; background:#e9f2ff; border-radius:50%; position:relative; overflow:hidden; }
+    .pupil { width:22px; height:22px; background:#0b0f14; border-radius:50%; position:absolute; left:36px; top:36px; transition:transform 120ms linear; }
+    .mouth { width:126px; height:12px; background:#e9f2ff; border-radius:999px; margin:18px auto 0; transform-origin:center; }
+    .subtitle { margin-top:16px; text-align:center; font-size:16px; }
+    .status { margin-top:8px; text-align:center; color:var(--muted); font-size:12px; }
+    .row { display:flex; gap:10px; margin-top:14px; }
+    .row .btn { flex:1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">AI Face Bot</div>
+    <button id="blink" class="btn">กระพริบตา</button>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="eyes">
+        <div class="eye"><div class="pupil" id="l"></div></div>
+        <div class="eye"><div class="pupil" id="r"></div></div>
+      </div>
+      <div class="mouth" id="mouth"></div>
+      <div class="subtitle" id="text">พร้อมช่วยครับ</div>
+      <div class="status" id="status">VOICE: ready</div>
+
+      <div class="row">
+        <button id="hello" class="btn primary">ทักทาย</button>
+        <button id="ask" class="btn">ถามกลับ</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const text = document.getElementById("text");
+    const mouth = document.getElementById("mouth");
+    const l = document.getElementById("l");
+    const r = document.getElementById("r");
+
+    setInterval(() => {
+      const dx = (Math.random()-0.5)*12;
+      const dy = (Math.random()-0.5)*8;
+      l.style.transform = `translate(${dx}px,${dy}px)`;
+      r.style.transform = `translate(${dx}px,${dy}px)`;
+    }, 900);
+
+    function speak(msg){
+      text.textContent = msg;
+      const u = new SpeechSynthesisUtterance(msg);
+      u.lang = "th-TH";
+      const t = setInterval(()=>mouth.style.transform=`scaleY(${1+Math.random()*1.3})`,80);
+      u.onend = ()=>{ clearInterval(t); mouth.style.transform="scaleY(1)"; };
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }
+
+    hello.onclick = ()=>speak("สวัสดีครับ ผมเป็นผู้ช่วยบนหน้าจอ");
+    ask.onclick = ()=>speak("ต้องการให้ช่วยเรื่องใดครับ");
+    blink.onclick = ()=>{
+      document.querySelectorAll(".eye").forEach(e=>e.style.transform="scaleY(0.2)");
+      setTimeout(()=>document.querySelectorAll(".eye").forEach(e=>e.style.transform="scaleY(1)"),150);
+    };
+  </script>
+</body>
+</html>
